@@ -10,10 +10,14 @@ from yandex_music import Client
 class TrackInfo:
     """Информация о треке."""
 
+    track_id: str
     title: str
     artists: str
     duration: str
     album: str | None = None
+    album_id: int | None = None
+    year: int | None = None
+    genre: str | None = None
     cover_url: str | None = None
 
 
@@ -56,21 +60,32 @@ class YandexMusicClient:
                 artist.name for artist in (track.artists or [])
             )
 
-            # Название альбома
+            # Данные альбома
             album = None
+            album_id = None
+            year = None
+            genre = None
             if track.albums:
-                album = track.albums[0].title
+                album_obj = track.albums[0]
+                album = album_obj.title
+                album_id = album_obj.id
+                year = album_obj.year
+                genre = album_obj.genre
 
-            # URL обложки
+            # URL обложки (большой размер для красоты)
             cover_url = None
             if track.cover_uri:
-                cover_url = f"https://{track.cover_uri.replace('%%', '400x400')}"
+                cover_url = f"https://{track.cover_uri.replace('%%', '600x600')}"
 
             return TrackInfo(
+                track_id=track_id,
                 title=track.title or "Без названия",
                 artists=artists or "Неизвестный исполнитель",
                 duration=duration,
                 album=album,
+                album_id=album_id,
+                year=year,
+                genre=genre,
                 cover_url=cover_url,
             )
         except Exception:
